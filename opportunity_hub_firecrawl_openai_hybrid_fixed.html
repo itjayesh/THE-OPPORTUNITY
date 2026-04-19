@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpportunityHub — Firecrawl + OpenAI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;color:#111827;background:#fff}
+.app{display:flex;min-height:760px;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;background:#fff}
+.sidebar{width:280px;background:#f8fafc;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:16px;border-bottom:1px solid #e5e7eb}
+.logo-t{font-size:16px;font-weight:700}.logo-s{font-size:11px;color:#6b7280;margin-top:4px;line-height:1.4}
+.nav{padding:8px 0;flex:1}.ni{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;color:#4b5563;cursor:pointer;border-left:2px solid transparent}
+.ni:hover{background:#fff;color:#111827}.ni.active{background:#fff;color:#111827;font-weight:600;border-left-color:#7c3aed}.nd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.apanel,.fpanel{padding:12px;border-top:1px solid #e5e7eb}.alabel{font-size:11px;color:#6b7280;margin-bottom:4px}.arow{display:flex;gap:6px;margin-bottom:8px}
+.ainput,.sel{width:100%;font-size:11px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-width:0}
+.sel{font-family:inherit;font-size:12px}.asave{font-size:11px;padding:8px 10px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer}
+.asave:hover{background:#f9fafb}.kstatus{font-size:10px;padding:3px 8px;border-radius:999px;display:inline-block;margin-top:4px}.kok{background:#e9f7ef;color:#166534}.kmiss{background:#fef2f2;color:#991b1b}
+.note{margin-top:8px;font-size:11px;color:#6b7280;line-height:1.5}.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #e5e7eb;gap:8px;flex-wrap:wrap}
+.ptitle{font-size:15px;font-weight:600}.cbadge{font-size:11px;padding:2px 9px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:600}.tbar-r{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#4b5563;cursor:pointer}.btn:hover{background:#f9fafb}.btnp{background:#7c3aed;color:#fff;border-color:#7c3aed;font-weight:600}.btnp:hover{background:#6d28d9}
+.content{flex:1;padding:16px 20px;overflow-y:auto}.sec{margin-bottom:18px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.chip{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #d1d5db;background:#fff;color:#4b5563;cursor:pointer}.chip.on{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px}.card:hover{border-color:#cbd5e1}
+.chdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.ctitle{font-size:13px;font-weight:700;line-height:1.35}.badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.bopen{background:#e9f7ef;color:#166534}.bsoon{background:#fff7ed;color:#9a3412}.bclosed{background:#f3f4f6;color:#374151}.bann{background:#eff6ff;color:#1d4ed8}
+.chost{font-size:11px;color:#6b7280}.cdesc{font-size:11px;color:#4b5563;line-height:1.5}.ctags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.tag{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid #e5e7eb;color:#4b5563;background:#f8fafc}
+.cmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dl-urgent{color:#b91c1c;font-size:11px;font-weight:700}.dl-norm{color:#6b7280;font-size:11px}.prize{color:#047857;font-size:11px;font-weight:700}
+.submeta{display:flex;gap:6px;flex-wrap:wrap}.apply-link{display:block;margin-top:6px;font-size:12px;padding:8px 10px;border-radius:8px;border:1px solid #7c3aed;color:#6d28d9;text-align:center;text-decoration:none;background:#fff}.apply-link:hover{background:#f5f3ff}
+.loading-msg{padding:36px;text-align:center;color:#6b7280;font-size:13px}.spin{display:inline-block;width:14px;height:14px;border:2px solid #d1d5db;border-top-color:#7c3aed;border-radius:50%;animation:sp 0.7s linear infinite;margin-right:8px;vertical-align:middle}@keyframes sp{to{transform:rotate(360deg)}}
+.empty-msg{padding:28px;text-align:center;color:#6b7280;font-size:12px;border:1px dashed #e5e7eb;border-radius:12px}.toast{position:fixed;top:14px;right:14px;padding:9px 14px;border-radius:10px;font-size:12px;border:1px solid #d1d5db;background:#fff;display:none;z-index:2000}
+.toast.err{border-color:#ef4444;color:#991b1b;background:#fef2f2}.toast.suc{border-color:#10b981;color:#065f46;background:#ecfdf5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat{padding:10px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}.stat-l{font-size:10px;color:#6b7280}.stat-v{font-size:16px;font-weight:700;margin-top:4px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:center;justify-content:center;z-index:1500}.modal{width:min(460px,92vw);background:#fff;border-radius:16px;padding:16px;border:1px solid #e5e7eb;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal h3{font-size:16px;margin-bottom:8px}.modal p{font-size:12px;color:#4b5563;line-height:1.5}.mrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mtext{width:100%;min-height:92px;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:12px;resize:vertical}
+.helper{font-size:11px;color:#6b7280;margin-top:4px}.small{font-size:11px;color:#6b7280}.comment-box{border-top:1px solid #eef2f7;padding-top:8px;margin-top:4px}.comment-item{font-size:11px;color:#374151;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-top:6px;line-height:1.45}
+.comment-meta{font-size:10px;color:#6b7280;margin-bottom:3px}.tool-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:8px;background:#fff}.tool-row:hover{border-color:#cbd5e1}
+.ticon{width:32px;height:32px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}.tname{font-size:13px;font-weight:700}.tdesc{font-size:11px;color:#6b7280;margin-top:1px}.fpill{font-size:10px;padding:2px 8px;border-radius:999px;background:#e9f7ef;color:#166534;font-weight:700;margin-left:auto;flex-shrink:0}.fmpill{font-size:10px;padding:2px 8px;border-radius:999px;background:#fff7ed;color:#9a3412;font-weight:700;margin-left:auto;flex-shrink:0}.tlink{font-size:11px;color:#6d28d9;text-decoration:none;display:inline-block;margin-top:4px}.howtofree{font-size:11px;color:#4b5563;margin-top:4px;padding:6px 8px;background:#f8fafc;border-radius:8px;display:none;line-height:1.5}
+@media (max-width: 900px){.app{flex-direction:column}.sidebar{width:100%;border-right:none;border-bottom:1px solid #e5e7eb}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="feedbackModal">
+  <div class="modal">
+    <h3>Did you register?</h3>
+    <p id="modalOpportunityText">We’ll save your answer locally and show it as comments on the card.</p>
+    <div class="mrow">
+      <button class="btn btnp" onclick="saveRegistrationFeedback(true)">Yes, registered</button>
+      <button class="btn" onclick="showWhyBox()">No</button>
+      <button class="btn" onclick="closeFeedbackModal()">Skip</button>
+    </div>
+    <div id="whyBox" style="display:none;margin-top:12px">
+      <textarea id="whyText" class="mtext" placeholder="Why did you skip this one? Example: wrong city, offline event, deadline too close, too expensive, not relevant."></textarea>
+      <div class="helper">This note will appear under the opportunity as a comment.</div>
+      <div class="mrow">
+        <button class="btn btnp" onclick="saveRegistrationFeedback(false)">Save reason</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-t">OpportunityHub</div>
+      <div class="logo-s">Hybrid live search using Firecrawl for broad discovery and OpenAI for fresh structured ranking.</div>
+    </div>
+    <nav class="nav">
+      <div class="ni active" onclick="switchTab('vibe',this)"><div class="nd" style="background:#7c3aed"></div>Vibe Coding</div>
+      <div class="ni" onclick="switchTab('jobs',this)"><div class="nd" style="background:#059669"></div>Jobs & Internships</div>
+      <div class="ni" onclick="switchTab('hack',this)"><div class="nd" style="background:#ea580c"></div>Hackathons</div>
+      <div class="ni" onclick="switchTab('tools',this)"><div class="nd" style="background:#2563eb"></div>Free AI Tools</div>
+    </nav>
+    <div class="apanel">
+      <div class="alabel">Firecrawl API Key</div>
+      <div class="arow">
+        <input class="ainput" type="password" id="fc-key" placeholder="fc-..." />
+        <button class="asave" onclick="saveKeys()">Save</button>
+      </div>
+      <div class="alabel">OpenAI API Key</div>
+      <div class="arow">
+        <input class="ainput" type="password" id="oai-key" placeholder="sk-..." />
+        <button class="asave" onclick="saveKeys()">Save</button>
+      </div>
+      <div id="kstatus"></div>
+      <div class="note">Both keys are used together. Firecrawl fetches many possible pages in one run. OpenAI deduplicates, validates freshness, and extracts structured fields like location, city, and mode.</div>
+    </div>
+    <div class="fpanel">
+      <div class="alabel">Location filter</div>
+      <select id="locationFilter" class="sel" onchange="applyFilters()"><option value="">All locations</option></select>
+      <div class="alabel" style="margin-top:8px">City filter</div>
+      <select id="cityFilter" class="sel" onchange="applyFilters()"><option value="">All cities</option></select>
+      <div class="alabel" style="margin-top:8px">Mode filter</div>
+      <select id="modeFilter" class="sel" onchange="applyFilters()">
+        <option value="">All modes</option>
+        <option value="Online">Online</option>
+        <option value="Offline">Offline</option>
+        <option value="Hybrid">Hybrid</option>
+      </select>
+      <div class="note">Location and city filters work for competitions, hackathons, and jobs after results load.</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="ptitle" id="ptitle">Vibe Coding Competitions</span>
+        <span class="cbadge" id="cbadge">—</span>
+      </div>
+      <div class="tbar-r">
+        <button class="btn" onclick="refreshTab()">Refresh</button>
+        <button class="btn btnp" onclick="fetchTab()">Search live</button>
+      </div>
+    </div>
+    <div class="content" id="content">
+      <div class="empty-msg">Add both API keys, then click <strong>Search live</strong>.</div>
+    </div>
+  </div>
+</div>
+<script>
+const TABS={vibe:{title:'Vibe Coding Competitions'},jobs:{title:'Jobs & Internships'},hack:{title:'Hackathons'},tools:{title:'Free AI Tools'}};
+let curTab='vibe', cache={}, rawTabData=[], jobMode='both', resumeSkills=[], resumeRoles=[];
+let pendingFeedback=null;
+
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function currentYear(){return new Date().getFullYear()}
+function saveKeys(){
+  const fc=document.getElementById('fc-key').value.trim();
+  const oa=document.getElementById('oai-key').value.trim();
+  if(fc) localStorage.setItem('fc_key',fc);
+  if(oa) localStorage.setItem('oai_key',oa);
+  updateStatus(); showToast('Keys saved','suc');
+}
+function gk(type){return localStorage.getItem(type+'_key')||''}
+function updateStatus(){
+  const fc=gk('fc'),oa=gk('oai');
+  document.getElementById('kstatus').innerHTML=`<span class="kstatus ${fc?'kok':'kmiss'}">${fc?'Firecrawl set':'No Firecrawl key'}</span> <span class="kstatus ${oa?'kok':'kmiss'}" style="margin-left:4px">${oa?'OpenAI set':'No OpenAI key'}</span>`;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  if(gk('fc')) document.getElementById('fc-key').value=gk('fc');
+  if(gk('oai')) document.getElementById('oai-key').value=gk('oai');
+  updateStatus();
+});
+
+function switchTab(tab,el){
+  curTab=tab;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('ptitle').textContent=TABS[tab].title;
+  if(cache[tab]) renderData(tab,cache[tab]);
+  else if(tab==='jobs') showJobsUpload();
+  else document.getElementById('content').innerHTML='<div class="empty-msg">Press <strong>Search live</strong> to fetch live results.</div>';
+  document.getElementById('cbadge').textContent='—';
+}
+function refreshTab(){delete cache[curTab];fetchTab();}
+async function fetchTab(){
+  if(curTab==='jobs'){showJobsUpload();return;}
+  const fc=gk('fc'), oa=gk('oai');
+  if(!fc){showToast('Add Firecrawl key first','err');return;}
+  if(!oa){showToast('Add OpenAI key first','err');return;}
+  await runSearch(curTab,fc,oa);
+}
+function setLoading(msg='Searching broadly with Firecrawl and structuring with OpenAI...'){
+  document.getElementById('content').innerHTML=`<div class="loading-msg"><span class="spin"></span>${msg}</div>`;
+}
+function getQueries(tab){
+  if(tab==='vibe') return [
+    `upcoming vibe coding competitions ${currentYear()}`,
+    `AI app build contest register ${currentYear()}`,
+    `site:devpost.com AI competition open registration`,
+    `site:luma.com AI build challenge`,
+    `site:lablab.ai hackathon AI agent open`,
+    `site:unstop.com coding competition AI open`,
+    `site:devfolio.co hackathon AI open registration`,
+    `site:eventbrite.com AI hackathon competition`
+  ];
+  if(tab==='hack') return [
+    `hackathon open registration ${currentYear()}`,
+    `site:devpost.com hackathon open`,
+    `site:mlh.io hackathons upcoming`,
+    `site:lablab.ai hackathon open`,
+    `site:devfolio.co hackathon live`,
+    `site:unstop.com hackathon open`,
+    `online hackathon AI open registration`,
+    `offline hackathon current city registration`
+  ];
+  if(tab==='tools') return [
+    `best free AI tools developers ${currentYear()}`,
+    `free AI coding assistant official pricing`,
+    `open source AI tool official site`,
+    `free AI image tool official pricing`,
+    `free AI research tool official site`,
+    `free AI writing assistant official site`,
+    `AI voice tool free tier official`,
+    `new free AI tools official`
+  ];
+  if(tab==='jobs') return [
+    `software engineer internship ${resumeRoles[0]||''} ${resumeSkills.slice(0,4).join(' ')}`,
+    `full time software engineer ${resumeSkills.slice(0,4).join(' ')}`,
+    `remote internship developer ${resumeSkills.slice(0,4).join(' ')}`,
+    `site:wellfound.com ${(resumeRoles[0]||'software engineer')} ${resumeSkills.slice(0,3).join(' ')}`,
+    `site:linkedin.com/jobs ${(resumeRoles[0]||'software engineer')} ${jobMode==='internship'?'internship':''}`,
+    `site:ycombinator.com/jobs ${(resumeRoles[0]||'software engineer')}`,
+    `site:greenhouse.io jobs ${resumeSkills.slice(0,3).join(' ')}`,
+    `site:lever.co jobs ${resumeSkills.slice(0,3).join(' ')}`
+  ];
+  return [];
+}
+async function firecrawlSearch(key,queries){
+  const all=[];
+  const trimmed=(queries||[]).slice(0,6);
+  for(const q of trimmed){
+    let success=false;
+    try{
+      const r=await fetch('https://api.firecrawl.dev/v1/search',{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':'Bearer '+key,
+          'x-api-key':key
+        },
+        body:JSON.stringify({query:q,limit:8,scrapeOptions:{formats:['markdown']}})
+      });
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(d.error||d.message||('Firecrawl HTTP '+r.status));
+      if(Array.isArray(d.data)){
+        for(const x of d.data){
+          all.push({query:q,url:x.url||'',title:x.title||'',content:(x.markdown||x.description||'').slice(0,1800)});
+        }
+        success=true;
+      }
+    }catch(e){
+      console.warn('Firecrawl query failed', q, e);
+    }
+    if(!success){
+      all.push({query:q,url:'',title:q,content:'Fallback query only. Verify freshness with web search.'});
+    }
+    await new Promise(r=>setTimeout(r,150));
+  }
+  const dedup=[]; const seen=new Set();
+  for(const row of all){
+    const dedupKey=(row.url||('query:'+row.query)).trim();
+    if(!seen.has(dedupKey)){
+      seen.add(dedupKey);
+      dedup.push(row);
+    }
+  }
+  return dedup;
+}
+function getSchemaForTab(tab){
+  if(tab==='tools') return {type:'object',additionalProperties:false,properties:{items:{type:'array',items:{type:'object',additionalProperties:false,properties:{id:{type:'string'},name:{type:'string'},description:{type:'string'},url:{type:'string'},category:{type:'string',enum:['Code','Image','Writing','Research','Voice','Other']},freeType:{type:'string',enum:['Free','Freemium','Open Source']},howToGetFree:{type:'string'},location:{type:'string'},city:{type:'string'},mode:{type:'string'}},required:['id','name','description','url','category','freeType','howToGetFree','location','city','mode']}}},required:['items']};
+  if(tab==='jobs') return {type:'object',additionalProperties:false,properties:{items:{type:'array',items:{type:'object',additionalProperties:false,properties:{id:{type:'string'},title:{type:'string'},company:{type:'string'},location:{type:'string'},city:{type:'string'},mode:{type:'string'},type:{type:'string',enum:['Internship','Full-time']},url:{type:'string'},matchScore:{type:'integer'},matchReason:{type:'string'},tags:{type:'array',items:{type:'string'}},deadline:{type:'string'}},required:['id','title','company','location','city','mode','type','url','matchScore','matchReason','tags','deadline']}}},required:['items']};
+  return {type:'object',additionalProperties:false,properties:{items:{type:'array',items:{type:'object',additionalProperties:false,properties:{id:{type:'string'},name:{type:'string'},host:{type:'string'},url:{type:'string'},status:{type:'string',enum:['open','upcoming','closed','announced']},deadline:{type:'string'},prize:{type:'string'},tags:{type:'array',items:{type:'string'}},description:{type:'string'},mode:{type:'string',enum:['Online','Offline','Hybrid','Unknown']},location:{type:'string'},city:{type:'string'},theme:{type:'string'}},required:['id','name','host','url','status','deadline','prize','tags','description','mode','location','city','theme']}}},required:['items']};
+}
+async function openAIJSONRequest(apiKey, tab, firecrawlRows){
+  const common=`Today is ${todayISO()}. Use the provided Firecrawl results as the main corpus and use web search to verify freshness when needed. Keep only items that are active right now: open for registration, currently accepting applications, or explicitly upcoming with registration still available. Exclude closed, expired, cancelled, sold out, waitlist-only, archived, past-deadline, or ambiguous items. Deduplicate aggressively. Prefer official registration/apply URLs. Fill location, city, and mode where possible. If unknown, use 'Unknown'.`;
+  const systemMap={
+    vibe:`${common} You extract current vibe coding competitions and AI builder contests. Return the strongest available items only.`,
+    hack:`${common} You extract active hackathons. Include online, offline, and hybrid events.`,
+    tools:`${common} You extract genuinely current free AI tools from official sites and current pricing pages.`,
+    jobs:`${common} You extract active jobs and internships matching the candidate profile. Only keep direct apply links and current listings.`
+  };
+  const userMap={
+    vibe:`Find all possible strong competition candidates from the provided search corpus and keep the current ones. Return up to 18 items.`,
+    hack:`Find all possible strong hackathon candidates from the provided search corpus and keep the current ones. Return up to 18 items.`,
+    tools:`Find all possible relevant AI tools from the provided search corpus and keep the current ones. Return up to 20 items.`,
+    jobs:`Candidate profile: skills=${resumeSkills.join(', ')||'software engineering'}, preferred roles=${resumeRoles.join(', ')||'software engineer'}, mode=${jobMode}. Return up to 18 current jobs.`
+  };
+  const corpus=firecrawlRows.map((r,i)=>`#${i+1}\nQuery: ${r.query}\nURL: ${r.url}\nTitle: ${r.title}\nContent: ${r.content}`).join('\n\n---\n\n');
+  const body={
+    model:'gpt-4.1-mini',
+    tools:[{type:'web_search_preview'}],
+    input:[
+      {role:'system',content:[{type:'input_text',text:systemMap[tab]}]},
+      {role:'user',content:[{type:'input_text',text:userMap[tab]+"\n\nSearch corpus:\n"+corpus}]}
+    ],
+    text:{format:{type:'json_schema',name:'result_payload',strict:true,schema:getSchemaForTab(tab)}}
+  };
+  const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.error) throw new Error(d.error.message||'OpenAI request failed');
+  const txt=d.output_text || extractTextFromResponse(d);
+  const parsed=JSON.parse(txt);
+  return parsed.items||[];
+}
+function extractTextFromResponse(resp){
+  try{const parts=[]; for(const item of (resp.output||[])){ for(const c of (item.content||[])){ if(c.type==='output_text'&&c.text) parts.push(c.text); } } return parts.join('\n');}catch(e){return ''}
+}
+async function runSearch(tab,fc,oa){
+  setLoading();
+  try{
+    const fireRows=await firecrawlSearch(fc,getQueries(tab));
+    const parsed=await openAIJSONRequest(oa,tab,fireRows);
+    const cleaned=postFilterActiveItems(tab,parsed);
+    cache[tab]=cleaned; rawTabData=cleaned;
+    renderData(tab,cleaned);
+  }catch(e){
+    console.error(e);
+    showToast('Error: '+e.message,'err');
+    document.getElementById('content').innerHTML='<div class="empty-msg">Search failed: '+escapeHtml(e.message)+'. Check both keys and try again.</div>';
+  }
+}
+
+function isFutureOrUnknown(dateStr){
+  if(!dateStr || dateStr==='Unknown') return true;
+  const d=new Date(dateStr);
+  if(Number.isNaN(d.getTime())) return !/(expired|closed|past)/i.test(String(dateStr));
+  const startOfToday=new Date();
+  startOfToday.setHours(0,0,0,0);
+  return d >= startOfToday;
+}
+function hasValidUrl(url){
+  return /^https?:\/\//i.test(String(url||''));
+}
+function postFilterActiveItems(tab, items){
+  const seen=new Set();
+  return (items||[]).filter(it=>{
+    const dedupKey=(it.url||it.id||it.name||it.title||'').trim().toLowerCase();
+    if(!dedupKey || seen.has(dedupKey)) return false;
+    seen.add(dedupKey);
+    if(!hasValidUrl(it.url)) return false;
+    const blob=JSON.stringify(it).toLowerCase();
+    if(/(closed|expired|cancelled|canceled|past event|registration closed|applications closed|sold out|waitlist only|archived)/.test(blob)) return false;
+    if(tab!=='tools'){
+      const status=String(it.status||'').toLowerCase();
+      if(status && !['open','upcoming'].includes(status)) return false;
+      if(!isFutureOrUnknown(it.deadline)) return false;
+    }
+    if(tab==='jobs' && Number(it.matchScore||0) < 1) return false;
+    return true;
+  });
+}
+function renderData(tab,data){
+  rawTabData=data.slice();
+  document.getElementById('cbadge').textContent=data.length+' active';
+  populateFilterOptions(data);
+  if(!data.length){document.getElementById('content').innerHTML='<div class="empty-msg">No active results found right now. Try refreshing or broadening filters.</div>';return;}
+  if(tab==='tools'){renderTools(data);return;}
+  if(tab==='jobs'){renderJobs(data);return;}
+  renderCards(data,tab);
+}
+function populateFilterOptions(items){
+  const locations=[...new Set(items.map(x=>normField(x.location)).filter(Boolean))].sort();
+  const cities=[...new Set(items.map(x=>normField(x.city)).filter(Boolean))].sort();
+  fillSelect('locationFilter','All locations',locations);
+  fillSelect('cityFilter','All cities',cities);
+}
+function fillSelect(id,label,values){
+  const el=document.getElementById(id), current=el.value;
+  el.innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${escapeAttr(v)}">${escapeHtml(v)}</option>`).join('');
+  if(values.includes(current)) el.value=current;
+}
+function normField(v){ v=(v||'').trim(); return v && v!=='Unknown' ? v : ''; }
+function applyFilters(){
+  if(!rawTabData.length) return;
+  const loc=document.getElementById('locationFilter').value;
+  const city=document.getElementById('cityFilter').value;
+  const mode=document.getElementById('modeFilter').value;
+  const filtered=rawTabData.filter(it=>{
+    const okLoc=!loc || it.location===loc;
+    const okCity=!city || it.city===city;
+    const okMode=!mode || it.mode===mode;
+    return okLoc && okCity && okMode;
+  });
+  document.getElementById('cbadge').textContent=filtered.length+' active';
+  if(curTab==='tools') renderTools(filtered);
+  else if(curTab==='jobs') renderJobs(filtered);
+  else renderCards(filtered,curTab);
+}
+function getFeedbackStore(){ try{return JSON.parse(localStorage.getItem('opportunity_feedback')||'{}')}catch(e){return {}} }
+function setFeedbackStore(obj){ localStorage.setItem('opportunity_feedback',JSON.stringify(obj)); }
+function trackClick(item){
+  const store=getFeedbackStore();
+  const old=store[item.id]||{comments:[],clicks:0};
+  old.clicks=(old.clicks||0)+1;
+  old.lastClickedAt=new Date().toISOString();
+  old.title=item.name||item.title||item.id;
+  old.url=item.url;
+  store[item.id]=old; setFeedbackStore(store);
+  pendingFeedback=item;
+  setTimeout(()=>openFeedbackModal(item),800);
+  window.open(item.url,'_blank','noopener,noreferrer');
+}
+function openFeedbackModal(item){
+  pendingFeedback=item;
+  document.getElementById('whyBox').style.display='none';
+  document.getElementById('whyText').value='';
+  document.getElementById('modalOpportunityText').textContent=`You opened: ${item.name||item.title}. Did you register?`;
+  document.getElementById('feedbackModal').style.display='flex';
+}
+function closeFeedbackModal(){ document.getElementById('feedbackModal').style.display='none'; pendingFeedback=null; }
+function showWhyBox(){ document.getElementById('whyBox').style.display='block'; }
+function saveRegistrationFeedback(isRegistered){
+  if(!pendingFeedback) return closeFeedbackModal();
+  const store=getFeedbackStore();
+  const row=store[pendingFeedback.id]||{comments:[],clicks:0};
+  const comment=isRegistered ? 'Registered successfully.' : (document.getElementById('whyText').value.trim() || 'Not registered. No reason added.');
+  row.registered=isRegistered;
+  row.lastResponseAt=new Date().toISOString();
+  row.comments=row.comments||[];
+  row.comments.unshift({text:comment,type:isRegistered?'registered':'not_registered',at:new Date().toISOString()});
+  store[pendingFeedback.id]=row; setFeedbackStore(store);
+  closeFeedbackModal();
+  showToast(isRegistered?'Marked as registered':'Reason saved','suc');
+  applyFilters();
+}
+function feedbackHtml(itemId){
+  const data=getFeedbackStore()[itemId];
+  if(!data) return '';
+  const clicks=data.clicks||0;
+  const comments=(data.comments||[]).slice(0,3).map(c=>`<div class="comment-item"><div class="comment-meta">${c.type==='registered'?'Registered':'Comment'} • ${new Date(c.at).toLocaleString()}</div>${escapeHtml(c.text)}</div>`).join('');
+  return `<div class="comment-box"><div class="small">Clicks: ${clicks}${data.lastClickedAt?` • Last opened ${new Date(data.lastClickedAt).toLocaleString()}`:''}</div>${comments}</div>`;
+}
+function renderStats(items){
+  const online=items.filter(x=>x.mode==='Online').length;
+  const hybrid=items.filter(x=>x.mode==='Hybrid').length;
+  const offline=items.filter(x=>x.mode==='Offline').length;
+  return `<div class="stats"><div class="stat"><div class="stat-l">Online</div><div class="stat-v">${online}</div></div><div class="stat"><div class="stat-l">Hybrid</div><div class="stat-v">${hybrid}</div></div><div class="stat"><div class="stat-l">Offline</div><div class="stat-v">${offline}</div></div></div>`;
+}
+function renderCards(items,tab){
+  const so={open:0,live:0,upcoming:1,soon:1,announced:2,closed:3};
+  items.sort((a,b)=>(so[(a.status||'upcoming').toLowerCase()]||1)-(so[(b.status||'upcoming').toLowerCase()]||1));
+  let html=renderStats(items)+'<div class="cgrid">';
+  for(const it of items){
+    const st=(it.status||'upcoming').toLowerCase();
+    const bc=st==='open'||st==='live'?'bopen':st==='closed'?'bclosed':st==='announced'?'bann':'bsoon';
+    const tags=(it.tags||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('');
+    const isUrgent=it.deadline&&it.deadline!=='Unknown'&&(new Date(it.deadline)-new Date()<7*86400000);
+    const dlClass=isUrgent?'dl-urgent':'dl-norm';
+    html+=`<div class="card">
+      <div class="chdr"><span class="ctitle">${escapeHtml(it.name||'Untitled')}</span><span class="badge ${bc}">${escapeHtml(it.status||'upcoming')}</span></div>
+      <div class="chost">${escapeHtml(it.host||'')}</div>
+      <div class="cdesc">${escapeHtml((it.description||'').slice(0,150))}${(it.description||'').length>150?'...':''}</div>
+      <div class="submeta"><span class="tag">Mode: ${escapeHtml(it.mode||'Unknown')}</span><span class="tag">Location: ${escapeHtml(it.location||'Unknown')}</span><span class="tag">City: ${escapeHtml(it.city||'Unknown')}</span>${it.theme&&it.theme!=='Unknown'?`<span class="tag">${escapeHtml(it.theme)}</span>`:''}</div>
+      ${tags?`<div class="ctags">${tags}</div>`:''}
+      <div class="cmeta"><span class="${dlClass}">Deadline: ${escapeHtml(it.deadline||'Unknown')}</span>${it.prize&&it.prize!=='Unknown'?`<span class="prize">${escapeHtml(it.prize)}</span>`:''}</div>
+      <a class="apply-link" href="#" onclick='handleOpportunityClick(event, ${JSON.stringify(it).replace(/'/g,"&#39;")})'>Apply / Register →</a>
+      ${feedbackHtml(it.id)}
+    </div>`;
+  }
+  html+='</div>';
+  document.getElementById('content').innerHTML=html;
+}
+function renderJobs(items){
+  let html=renderStats(items)+'<div class="filters" id="jfilters">'+['All','Internship','Full-time'].map((f,i)=>`<span class="chip${i===0?' on':''}" onclick="filterJobs('${f}',this)">${f}</span>`).join('')+'</div><div class="cgrid" id="jgrid">';
+  for(const it of items){
+    const sc=it.matchScore>=7?'bopen':'bsoon';
+    const tags=(it.tags||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('');
+    html+=`<div class="card" data-type="${escapeAttr(it.type||'')}">
+      <div class="chdr"><span class="ctitle">${escapeHtml(it.title||'Role')}</span><span class="badge ${sc}">${escapeHtml(String(it.matchScore||'?'))}/10</span></div>
+      <div class="chost">${escapeHtml(it.company||'')} • ${escapeHtml(it.location||'Remote')}</div>
+      <div class="submeta"><span class="tag">Mode: ${escapeHtml(it.mode||'Unknown')}</span><span class="tag">City: ${escapeHtml(it.city||'Unknown')}</span><span class="tag">Type: ${escapeHtml(it.type||'Unknown')}</span></div>
+      <div class="cdesc">${escapeHtml(it.matchReason||'')}</div>
+      ${tags?`<div class="ctags">${tags}</div>`:''}
+      <div class="cmeta"><span class="dl-norm">Deadline: ${escapeHtml(it.deadline||'Unknown')}</span></div>
+      <a class="apply-link" href="#" onclick='handleOpportunityClick(event, ${JSON.stringify(it).replace(/'/g,"&#39;")})'>Apply now →</a>
+      ${feedbackHtml(it.id)}
+    </div>`;
+  }
+  html+='</div>';
+  document.getElementById('content').innerHTML=html;
+}
+function filterJobs(f,el){
+  document.querySelectorAll('#jfilters .chip').forEach(c=>c.classList.remove('on')); el.classList.add('on');
+  document.querySelectorAll('#jgrid .card').forEach(c=>{ c.style.display=(f==='All'||c.dataset.type===f)?'flex':'none'; });
+}
+function renderTools(items){
+  const cats=['All','Code','Image','Writing','Research','Voice','Other'];
+  let html='<div class="filters" id="tfilters">'+cats.map((c,i)=>`<span class="chip${i===0?' on':''}" onclick="filterTools('${c}',this)">${c}</span>`).join('')+'</div>';
+  for(const it of items){
+    const pill=it.freeType==='Free'?`<span class="fpill">Free</span>`:it.freeType==='Open Source'?`<span class="fpill">Open Source</span>`:`<span class="fmpill">Freemium</span>`;
+    const colors={'Code':'#ede9fe:#5b21b6','Image':'#ecfdf5:#065f46','Writing':'#fff7ed:#9a3412','Research':'#eff6ff:#1d4ed8','Voice':'#fdf2f8:#9d174d','Other':'#f3f4f6:#374151'};
+    const [bg,fg]=(colors[it.category]||'#f3f4f6:#374151').split(':');
+    const safeId=('htf-'+(it.name||'tool')).replace(/[^a-z0-9_-]/gi,'');
+    html+=`<div class="tool-row" data-cat="${escapeAttr(it.category||'Other')}">
+      <div class="ticon" style="background:${bg};color:${fg}">${escapeHtml((it.name||'?')[0])}</div>
+      <div style="flex:1;min-width:0">
+        <div class="tname">${escapeHtml(it.name||'Tool')}</div>
+        <div class="tdesc">${escapeHtml((it.description||'').slice(0,120))}</div>
+        <div class="submeta" style="margin-top:6px"><span class="tag">${escapeHtml(it.category||'Other')}</span><span class="tag">${escapeHtml(it.freeType||'Unknown')}</span></div>
+        ${it.howToGetFree?`<div class="howtofree" id="${safeId}">${escapeHtml(it.howToGetFree)}</div>`:''}
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
+          <a class="tlink" href="${escapeAttr(it.url||'#')}" target="_blank" rel="noopener noreferrer">Visit →</a>
+          ${it.howToGetFree?`<span style="font-size:11px;color:#6d28d9;cursor:pointer" onclick="toggleFree('${safeId}')">How to get free</span>`:''}
+        </div>
+      </div>
+      ${pill}
+    </div>`;
+  }
+  document.getElementById('content').innerHTML=html;
+}
+function toggleFree(id){ const el=document.getElementById(id); if(el) el.style.display=el.style.display==='block'?'none':'block'; }
+function filterTools(cat,el){ document.querySelectorAll('#tfilters .chip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); document.querySelectorAll('.tool-row').forEach(r=>{ r.style.display=(cat==='All'||r.dataset.cat===cat)?'flex':'none'; }); }
+function handleOpportunityClick(e,item){ e.preventDefault(); trackClick(item); }
+function showJobsUpload(){
+  document.getElementById('cbadge').textContent='—';
+  document.getElementById('content').innerHTML=`<div class="sec"><div class="empty-msg">Jobs mode uses the same hybrid search after you parse a resume. Upload a TXT file for best results.</div><div style="margin-top:12px"><input type="file" id="resume-file" accept=".txt,.md,.json,.pdf" onchange="handleResume(event)" /></div><div class="filters" style="margin-top:10px"><span class="chip ${jobMode==='internship'?'on':''}" onclick="setJobMode('internship',this)">Internship</span><span class="chip ${jobMode==='full-time'?'on':''}" onclick="setJobMode('full-time',this)">Full-time</span><span class="chip ${jobMode==='both'?'on':''}" onclick="setJobMode('both',this)">Both</span></div><div id="resume-parsed"></div></div>`;
+}
+function setJobMode(m,el){ jobMode=m; document.querySelectorAll('.filters .chip').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
+async function handleResume(e){
+  const file=e.target.files[0]; if(!file) return;
+  const oa=gk('oai'); if(!oa){showToast('Add OpenAI key first','err');return;}
+  document.getElementById('resume-parsed').innerHTML='<div class="loading-msg"><span class="spin"></span>Parsing resume...</div>';
+  try{
+    const text=await readFileText(file);
+    const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+oa},body:JSON.stringify({model:'gpt-4.1-mini',input:[{role:'system',content:[{type:'input_text',text:'Extract top skills (array), preferred job roles (array), experience level, and a one-line summary. Return JSON with skills, roles, level, summary.'}]},{role:'user',content:[{type:'input_text',text:text.slice(0,12000)}]}],text:{format:{type:'json_schema',name:'resume_profile',strict:true,schema:{type:'object',additionalProperties:false,properties:{skills:{type:'array',items:{type:'string'}},roles:{type:'array',items:{type:'string'}},level:{type:'string'},summary:{type:'string'}},required:['skills','roles','level','summary']}}}})});
+    const d=await r.json(); if(d.error) throw new Error(d.error.message);
+    const info=JSON.parse(d.output_text||extractTextFromResponse(d));
+    resumeSkills=info.skills||[]; resumeRoles=info.roles||[];
+    const skillHtml=resumeSkills.map(s=>`<span class="tag">${escapeHtml(s)}</span>`).join('');
+    document.getElementById('resume-parsed').innerHTML=`<div class="card" style="margin-top:12px"><div class="ctitle">Resume parsed</div><div class="cdesc">${escapeHtml(info.summary||'')} • ${escapeHtml(info.level||'')}</div><div class="ctags">${skillHtml}</div><button class="btn btnp" style="margin-top:8px" onclick="searchJobs()">Find matching roles →</button></div>`;
+  }catch(err){ showToast('Resume parse failed: '+err.message,'err'); document.getElementById('resume-parsed').innerHTML=''; }
+}
+function readFileText(file){ return new Promise((res,rej)=>{ const reader=new FileReader(); reader.onload=e=>res(String(e.target.result||'')); reader.onerror=()=>rej(new Error('File read failed')); reader.readAsText(file); }); }
+async function searchJobs(){
+  const fc=gk('fc'), oa=gk('oai'); if(!fc||!oa){showToast('Both keys are required','err');return;}
+  setLoading('Searching matching roles with Firecrawl + OpenAI...');
+  await runSearch('jobs',fc,oa);
+}
+function escapeHtml(str){ return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+function escapeAttr(str){ return escapeHtml(str); }
+function showToast(msg,type){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(type||''); t.style.display='block'; setTimeout(()=>t.style.display='none',2600); }
+</script>
+</body>
+</html>
